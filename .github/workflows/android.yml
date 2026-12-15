@@ -1,4 +1,3 @@
-
 name: Build Android APK
 
 on:
@@ -19,10 +18,15 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
 
+      - name: Extract chess3d.zip
+        run: |
+          mkdir -p unpacked
+          unzip -q chess3d.zip -d unpacked
+
       - name: Locate the app folder
         run: |
-          F=$(find . -name package.json -not -path "*/node_modules/*" | head -1)
-          if [ -z "$F" ]; then echo "package.json not found. Files in repo:"; find . -not -path "./.git/*" | head -50; exit 1; fi
+          F=$(find unpacked -name package.json -not -path "*/node_modules/*" | head -1)
+          if [ -z "$F" ]; then echo "package.json not found. Files in unpacked:"; find unpacked -not -path "*/node_modules/*" | head -50; exit 1; fi
           echo "APP_DIR=$(dirname "$F")" >> $GITHUB_ENV
           echo "App folder: $(dirname "$F")"
 
